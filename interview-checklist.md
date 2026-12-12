@@ -38,8 +38,8 @@ For each question, write two or three sentences in your own words, with one real
 1.
 2.
 3.
-4.
+4. When the model fails, we limit the retries to a minimum of 3, each with an exponential increase in waiting time(1, 2 and 4). After the third try if still no response is recieved, we send a apology message that the model cannot respond at the moment.
 5.
 6.
-7.
+7.A request containing "What is FinnacleDesk?" returns an answer "I am FinnacleDesk, the FinWorks employee service desk assistant. I am here to help you with your HR, IT, and internal service-related questions quickly and professionally. How can I assist you today?" , took 87 tokens and took a time of 3.26 seconds.
 8.
