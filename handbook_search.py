@@ -67,7 +67,37 @@ def search(question: str) -> List[dict]:
     with rule_id, title, text and source (from the passage's metadata), and score: how close it is,
     from 0 to 1, which is 1 minus the cosine distance Chroma returns.
     """
-    raise NotImplementedError("Module 2: fill in search()")
+    # Get query embedding
+    embedding = embed_question(question)
+    
+    # Open the collection (let any FileNotFoundError propagate)
+    collection = open_collection()
+    
+    # Query the collection
+    results = collection.query(
+        query_embeddings=[embedding],
+        n_results=TOP_K
+    )
+    
+    # Build passage dicts from results
+    passages = []
+    ids = results['ids'][0]
+    distances = results['distances'][0]
+    metadatas = results['metadatas'][0]
+    
+    for i in range(len(ids)):
+        # Calculate similarity score: 1 - distance, clamped to [0, 1]
+        score = max(0.0, min(1.0, 1.0 - distances[i]))
+        
+        passages.append({
+            "rule_id": metadatas[i]["rule_id"],
+            "title": metadatas[i]["title"],
+            "text": metadatas[i]["text"],
+            "source": metadatas[i]["source"],
+            "score": score
+        })
+    
+    return passages
 
 
 def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
@@ -76,4 +106,19 @@ def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
     A rule ID the search didn't find (for example a made-up FIN-099) is never in the list, so the desk
     never shows it as a source.
     """
-    raise NotImplementedError("Module 2: fill in found_rule_ids()")
+    # Extract all rule IDs from the reply
+    mentioned_ids = RULE_ID.findall(reply)
+    
+    # Build set of valid IDs from passages
+    valid_ids = {p["rule_id"] for p in passages}
+    
+    # Keep only valid IDs, in first-mention order, no duplicates
+    result = []
+    seen = set()
+    
+    for rule_id in mentioned_ids:
+        if rule_id in valid_ids and rule_id not in seen:
+            result.append(rule_id)
+            seen.add(rule_id)
+    
+    return result
