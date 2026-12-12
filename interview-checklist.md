@@ -40,6 +40,6 @@ For each question, write two or three sentences in your own words, with one real
 3.
 4. When the model fails, we limit the retries to a minimum of 3, each with an exponential increase in waiting time(1, 2 and 4). After the third try if still no response is recieved, we send a apology message that the model cannot respond at the moment.
 5.
-6. (Module 2) The data structure we use here is a Vector. It indexes, compares by similarity and returns the best-k kept by finding similar items using nearest neighbour searching instead of exact matches. Another data structure used is a set, which contains the Rule-ID's. It checks the membership in a single step for all the rules and the ID's are then grouped by the crisp value which is then sent to the Vector.
+6. (Module 2) The data structure we use here is a Vector. It indexes, compares by similarity and returns the best-k kept by finding similar items using nearest neighbour searching instead of exact matches. Another data structure used is a set, which contains the Rule-ID's. It checks the membership in a single step for all the rules and the ID's are then grouped by the crisp value which is then sent to the Vector DB.
 7. (Module 1) A request containing "What is FinnacleDesk?" returns an answer "I am FinnacleDesk, the FinWorks employee service desk assistant. I am here to help you with your HR, IT, and internal service-related questions quickly and professionally. How can I assist you today?" , took 87 tokens and took a time of 3.26 seconds.
 8.
