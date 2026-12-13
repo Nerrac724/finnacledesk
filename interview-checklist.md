@@ -35,12 +35,30 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1. (Module 3b) The chat page serves as interface which connects the User to the model. The user sends the request to the MCP server, using the guardrails we defined in this module to serve as a pre-send check before we send any question to the LLM for an answer. The model computes the answer, using tools if needed to access other features of the service in order to generate a response with higher accuracy. The model consists of an LLM along with it's guardrails, decorators which are LangSmith and LangChain, which together act as checks and safeguards against improper inputs and prompt injection attacks. The decorators also help preserve context along with returning the existing responses for the user.
+1. (Module 1)The chat page serves as interface which connects the User to the model. The user sends the request to the MCP server, using the guardrails we defined in this module to serve as a pre-send check before we send any question to the LLM for an answer. The model computes the answer, using tools if needed to access other features of the service in order to generate a response with higher accuracy.
+
+(Module 3a, 3b) The model consists of an LLM along with it's guardrails, decorators which are LangSmith and LangChain, which together act as checks and safeguards against improper inputs and prompt injection attacks. The decorators also help preserve context along with returning the existing responses for the user. The model also contains various tools, which are used by it through calls to perform various tasks in the system unnder proper safeguards to ensure proper usage.
+
 2. (Module 2) By implementing a check through the handbook search, we check the rule_id quoted from the search and see if the given response for our query matches what is written according to the rule present in the handbook. 
+
 3. (Module 3a) The agent is not allowed to publish expense details of other employees except for the one who has asked the question through the chat interface. It does this by not asking the employee id of the user asking for the expense details, but instead relying on context idetification through the csv file in our case, or through SSO and OAuth in the real world.
+
 (Module 3b) The agent is not allowed to publish responses for any employee who requests access to information which does not belong to his own employee ID. The agent also has a 4 call limit, i.e., in case the agent cannot access a tool, it will request it at most 4 times, using exponential backoff, before it will terminate it's response, show an error message and discard any response that it would recieve afterwards. For example, if we request access to Rohan's claims as Karan, or vice versa, the guardrails would stop it before the response is even sent to the agent for computation, thereby saving tokens and stopping the invalid input in its track.
-4. When the model fails, we limit the retries to a minimum of 3, each with an exponential increase in waiting time(1, 2 and 4). After the third try if still no response is recieved, we send a apology message that the model cannot respond at the moment.
-5.
+
+(Module 4) The agent is not allowed to approve any bills by itself, but should instead ask the manager for any approval it must obtain before marking any bill as approved. The approval is checked through the code according to the given ruleset of FIN-001, FIN-003 and FIN-008, or if the employee who has submitted the bill does not have any grade, or in certain unknown cases, before it is either rejected or sent for approval to the manager who has the final say in whether the bill is approved or not.
+
+4. (Module 1) When the model fails, we limit the retries to a minimum of 3, each with an exponential increase in waiting time(1, 2 and 4). After the third try if still no response is recieved, we send a apology message that the model cannot respond at the moment.
+
+5. (Module 1) The data sent to the model here is made up data only, it does not contain any data used by the enterprise as not enough guardrails have been setup to ensure that the data would not be used without it being accessed or spread by the model. The keys in the .env are never read by the model, or the Kiro IDE since we blacklist that file specifically and we get the key from the file rather than hardcoding it into the code itself, which is a hazard since the API keys can be accessed and used maliciously.
+
+(Module 3a) The employee ID is never accepted into the prompt as the agent recieves its employee context from SSO option and the context. 
+
 6. (Module 2) The data structure we use here is a Vector. It indexes, compares by similarity and returns the best-k kept by finding similar items using nearest neighbour searching instead of exact matches. Another data structure used is a set, which contains the Rule-ID's. It checks the membership in a single step for all the rules and the ID's are then grouped by the crisp value which is then sent to the Vector DB.
+
+(Module 3b) The agent uses a graph which uses a graph to store context using a model step, a tool step and an edge that checks the limits. Since the path is fixed and testable, the agent will not be able to loop forever to call the tools and stop after 4 retries. 
+
+(Module 4) The data structure in this module is a rule card, which uses rule based decision making to read from a file and decide on which decision to make according to which rules pass or fail. This is used since we can change the rules by just changing the dataset they are read from instead of changing them inside the code. Another data structure used is a set which is used to eliminate duplicates from the claims file. It generates and keep a set of (vendor, date) pairs from an employees earlier claims which it then uses to check for duplicate submission for the bill. This is used in order to reduce lookups, since each duplicate claim increase the amount of lookups performed by the system.
+
 7. (Module 1) A request containing "What is Finnacl eDesk?" returns an answer "I am FinnacleDesk, the FinWorks employee service desk assistant. I am here to help you with your HR, IT, and internal service-related questions quickly and professionally. How can I assist you today?" , took 87 tokens and took a time of 3.26 seconds.
-8.
+
+8. 
