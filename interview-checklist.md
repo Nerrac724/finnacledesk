@@ -37,7 +37,7 @@ For each question, write two or three sentences in your own words, with one real
 
 1.
 2. (Module 2) By implementing a check through the handbook search, we check the rule_id quoted from the search and see if the given response for our query matches what is written according to the rule present in the handbook. 
-3.
+3. (Module 3a) The agent is not allowed to publish expense details of other employees except for the one who has asked the question through the chat interface. It does this by not asking the employee id of the user asking for the expense details, but instead relying on context idetification through the csv file in our case, or through SSO and OAuth in the real world.
 4. When the model fails, we limit the retries to a minimum of 3, each with an exponential increase in waiting time(1, 2 and 4). After the third try if still no response is recieved, we send a apology message that the model cannot respond at the moment.
 5.
 6. (Module 2) The data structure we use here is a Vector. It indexes, compares by similarity and returns the best-k kept by finding similar items using nearest neighbour searching instead of exact matches. Another data structure used is a set, which contains the Rule-ID's. It checks the membership in a single step for all the rules and the ID's are then grouped by the crisp value which is then sent to the Vector DB.
