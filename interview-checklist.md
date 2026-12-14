@@ -38,7 +38,9 @@ For each question, write two or three sentences in your own words, with one real
 1. 
 (Module 1)The chat page serves as interface which connects the User to the model. The user sends the request to the MCP server, using the guardrails we defined in this module to serve as a pre-send check before we send any question to the LLM for an answer. The model computes the answer, using tools if needed to access other features of the service in order to generate a response with higher accuracy.
 
-(Module 3a, 3b) The model consists of an LLM along with it's guardrails, decorators which are LangSmith and LangChain, which together act as checks and safeguards against improper inputs and prompt injection attacks. The decorators also help preserve context along with returning the existing responses for the user. The model also contains various tools, which are used by it through calls to perform various tasks in the system unnder proper safeguards to ensure proper usage.
+(Module 3a, 3b) The model consists of an LLM along with it's guardrails, decorators which are LangSmith and LangChain, which together act as checks and safeguards against improper inputs and prompt injection attacks. The decorators also help preserve context along with returning the existing responses for the user. The model also contains various tools, which are used by it through calls to perform various tasks in the system under proper safeguards to ensure proper usage.
+
+(Module 6) The evals implemented in the module check for expected answers and compare them to the given replays to check whether the complete system works as expected. It also logs token usage, latency and how much the model has hallucinated across the 14 responses.
 
 2. 
 (Module 2) By implementing a check through the handbook search, we check the rule_id quoted from the search and see if the given response for our query matches what is written according to the rule present in the handbook. 
@@ -76,4 +78,19 @@ For each question, write two or three sentences in your own words, with one real
 
 (Module 3b) The request an employee makes to ask for his own claims took 5.2s and 1286 tokens. In case the employee enters the employee ID in the prompt which is not his own and asks for his claims, no tokens are spent since the prompt is stopped before it is sent and the response is recieved in 15ms. Two or three AI calls are needed in order to properly call the tools and ensure that at most 3 tries are made before anything is committed.
 
+(Module 6) The evals track the number of tokens used, the latency, the hallucination rate based on how much the answers deviate based on what is expected along with an estimated cost of what the amount would be in case the project was not running on the free tier.
+
 8. 
+(All) I worked through each of the modules one-by-one, starting with the inital module which implemented the Gemini API call which sends text over the Internet to a model for a response. It returns an asnwer along with the amount of tokens it used and how much time it took to return that answer. 
+
+Module 2 focused on implementing RAG using a Chroma DB Vector Database to store extracted text in the form of vectors for easier retrieval by the model which uses cosine similarity to measure how similar two extracted texts are. We also implemented a guard here to not display any made-up Rule ID as a source.
+
+Module 3a focused on using MCP to connect the model to a tool which will show what claims an employee has made and to display the same to the user.
+
+Module 3b focused on implementing guards to ensure that certain requests are stopped before ever reaching the model, such as asking for claims made by another employee. This was implemented at a code level so no prompts get around it. We also used LangGraph for decision making and a step limit to limit tool calls made by the model to 4.
+
+Module 4 focused on making the agent read a receipt while the model only displays the decision which is made by the code. The model only reads the photo and aan ny approvals must be decided by the manager solely and no one else. We used set lookups to eliminate duplicate claims and fail-safe's to ensure that nothing unknown is directly approved by the agent.
+
+Module 5 implemented a method to keep a human(in this case, a manager) in the loop constantly for approvals. The claims can only be approved by him, annd this is done by using a signed link(HMAC) that is a link which carries a signature made by a secret key which cannot be broken since even one character being changed breaks everything. We also implemented a "First click wins" policy to ensure only first click is updated in the database and subsquent clicks show the same.
+
+Module 6 implemented evals which would run automatically when we push the code to Github. Every subsequent push would trigger the same evals, which will ensure that any changes made to the codebase upon subsequent writes run the same tests to ensure every function works with the same function. This ensures CI(Continuous Integration) for every build pushed.
